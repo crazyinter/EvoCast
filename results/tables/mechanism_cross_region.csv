@@ -1,0 +1,4 @@
+region,candidates,events,mechanism_auc,persistence_auc
+north-america,22911,36,0.7912,0.5825
+europe,19090,34,0.8285,0.7052
+asia,15266,27,0.7575,0.5549

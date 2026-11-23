@@ -1,0 +1,37 @@
+{
+  "seed": 42,
+  "position_start": 331,
+  "position_end": 531,
+  "n_amino": 20,
+  "model": {
+    "aa_embed_dim": 32,
+    "hidden_dim": 96,
+    "num_conv_layers": 3,
+    "kernel_size": 5,
+    "num_gnn_layers": 2,
+    "env_embed_dim": 48,
+    "num_heads": 4,
+    "dropout": 0.1,
+    "temperature": 1.0,
+    "epistasis_radius": 8.0,
+    "epistasis_l1": 0.0005
+  },
+  "dynamics": {
+    "mutation_rate": 1e-5,
+    "effective_population": 5000.0,
+    "observation_alpha": 50.0
+  },
+  "training": {
+    "epochs": 200,
+    "lr": 2e-3,
+    "weight_decay": 1e-4,
+    "grad_clip": 5.0,
+    "ensemble_size": 5,
+    "fitness_supervision_weight": 0.5
+  },
+  "evaluation": {
+    "horizon_months": 6,
+    "bootstrap": 500,
+    "conformal_miscoverage": 0.1
+  }
+}

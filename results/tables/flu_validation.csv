@@ -1,0 +1,4 @@
+horizon_bins,model_rmse,persistence_rmse,model_pearson
+1,0.0334,0.0125,0.9882
+2,0.0542,0.0206,0.9684
+4,0.1172,0.0326,0.8495
