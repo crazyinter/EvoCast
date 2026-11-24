@@ -1,4 +1,4 @@
-"""Download the 2026 all-time and 6m open ncov trees."""
+"""Download the 2026 all-time/6m open ncov trees and the three regional trees."""
 import json
 import os
 
@@ -10,6 +10,12 @@ targets = {
         "https://data.nextstrain.org/ncov_open_global_all-time.json",
     "ncov_open_global_6m.json":
         "https://data.nextstrain.org/ncov_open_global_6m.json",
+    "ncov_open_north-america.json":
+        "https://data.nextstrain.org/ncov_open_north-america.json",
+    "ncov_open_europe.json":
+        "https://data.nextstrain.org/ncov_open_europe.json",
+    "ncov_open_asia.json":
+        "https://data.nextstrain.org/ncov_open_asia.json",
 }
 for name, url in targets.items():
     r = requests.get(url, timeout=180)

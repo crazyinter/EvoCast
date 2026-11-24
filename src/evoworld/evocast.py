@@ -14,11 +14,7 @@ outcome enters the forecast.
 """
 from __future__ import annotations
 
-import json
-import os
-
 import numpy as np
-import torch
 
 from .mechanism_fitness import mechanism_fitness
 
@@ -58,10 +54,3 @@ class EvoCastModel:
         acc_b = np.broadcast_to(acc.reshape(-1, 1),
                                 (self.n_sites, self.n_amino))
         return _z(self.fit) + _z(acc_b)
-
-    def calibrated_probability(self, history, isotonic=None):
-        """Optionally map the ranking score to a calibrated probability."""
-        score = self.score(history)
-        if isotonic is None:
-            return score
-        return isotonic.transform(score.ravel()).reshape(score.shape)

@@ -53,7 +53,6 @@ def main() -> None:
     torch.save({"panel": panel, "dates": np.array(all_dates),
                 "totals": total_arr},
                os.path.join(out, "alltime_panel.pt"))
-    freq_df.to_csv(os.path.join(out, "alltime_frequencies.csv"), index=False)
     print("saved panel:", tuple(panel.shape))
     print("bins >=15:", int((total_arr >= 15).sum()), "/", len(all_dates))
     print("date range:", round(min(all_dates), 2), round(max(all_dates), 2))

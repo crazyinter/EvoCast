@@ -88,8 +88,8 @@ print("  designed9:", round(r9, 4),
       " random9 mean:", round(rrand.mean(), 4),
       " random9 percentile5:", round(np.percentile(rrand, 5), 4))
 print("designed rank vs random:", round((rrand < r9).mean(), 3))
-pd.DataFrame({"strategy": ["designed9", "best_single", "equal120",
-                           "random9_mean"],
-              "weighted_mean_escape": [r9, r_best_single, r_equal120,
-                                       rrand.mean()]}).to_csv(
-    os.path.join(ROOT, "results", "tables", "design_backtest.csv"), index=False)
+backtest = pd.DataFrame({
+    "strategy": ["designed9", "best_single", "equal120", "random9_mean"],
+    "weighted_mean_escape": [r9, r_best_single, r_equal120, rrand.mean()]})
+print("\nDesign backtest summary:")
+print(backtest.to_string(index=False))

@@ -9,7 +9,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from evoworld.evocast import EvoCastModel, accessibility  # noqa: E402
+from evoworld.evocast import accessibility  # noqa: E402
 from evoworld.mechanism_fitness import mechanism_fitness  # noqa: E402
 
 HORIZON, RARE, FIXED, N_BOOT = 6, 0.15, 0.5, 2000
@@ -105,8 +105,8 @@ for m in ["evescape", "fitness", "persistence"]:
           f"P(delta>0)={wins/len(delta):.3f}")
 
 import pandas as pd
-pd.DataFrame([{"method": m, "auc": results[m][0], "ci_low": results[m][1],
-               "ci_high": results[m][2], "ap": results[m][3]}
-              for m in results]).to_csv(os.path.join(
-    ROOT, "results", "tables", "final_blind_comparison.csv"), index=False)
-print("saved final comparison")
+summary = pd.DataFrame([{"method": m, "auc": results[m][0],
+                         "ci_low": results[m][1], "ci_high": results[m][2],
+                         "ap": results[m][3]} for m in results])
+print("\nFinal blind comparison:")
+print(summary.to_string(index=False))

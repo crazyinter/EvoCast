@@ -1,1 +1,1 @@
-"""EvoWorld: a differentiable, calibrated evolutionary world model."""
+"""EvoCast: mechanism-accessibility factorisation for prospective viral evolution."""

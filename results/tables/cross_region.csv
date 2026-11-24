@@ -1,4 +1,0 @@
-region,n_candidates,events,model_auc,persistence_auc
-north-america,34368,37,0.9156,0.5804
-europe,30543,35,0.9696,0.7136
-asia,26723,28,0.7571,0.5708

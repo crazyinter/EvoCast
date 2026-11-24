@@ -1,31 +1,41 @@
 # EvoCast
 
-A factorised mechanism-accessibility model for prospective prediction of viral
-fixation. EvoCast combines an allele-level mechanism score from deep mutational
-scanning (DMS) measurements of receptor binding, expression and antibody escape
-with a site-level evolutionary accessibility estimated by empirical-Bayes
-shrinkage. It ranks which currently rare mutations are likely to fix within a
-fixed horizon, and the same differentiable machinery supports inversion of
-polyclonal sera and design of antibody cocktails.
+A factorised mechanism-accessibility model for predicting which currently rare
+SARS-CoV-2 RBD mutations will fix within a fixed horizon. EvoCast adds two
+signals together after standardisation:
+
+- **mechanism fitness** \(f_{i,a}\): an allele-level score from deep mutational
+  scanning (DMS) measurements of ACE2 binding, RBD expression and antibody
+  escape, so it is defined even for mutations never observed;
+- **evolutionary accessibility** \(a_i\): a site-level empirical-Bayes estimate
+  of how readily a site moves, built from the historical non-wild-type mass
+  with Beta shrinkage so poorly sampled sites are pulled toward the global mean.
+
+No future frequency, calendar-trend extrapolation or free parameter fitted to
+the outcome enters the forecast.
 
 ## Repository layout
 
 ```
-src/evoworld/   reusable package: mechanism, accessibility, EvoCast,
-                mechanism-environment filter, baselines, tree/structure parsing
-experiments/    numbered scripts 01-61; run in order to reproduce every
-                table and figure, plus md2docx.py for Word conversion
-configs/        default configuration
-tests/          self-contained tests
+src/evoworld/
+  amino.py              amino-acid vocabulary
+  tree_data.py          parse a Nextstrain tree into monthly frequencies
+  mechanism_fitness.py  DMS-anchored mechanism score
+  evocast.py            accessibility estimator and EvoCastModel
+  intervention.py       per-antibody escape profiles
+experiments/
+  29_download_alltime.py   download global and regional open trees
+  30_prepare_dms.py        download the DMS table and build escape.csv
+  31_build_alltime_panel.py build the monthly panel from the global tree
+  48_final_evaluation.py   global rolling-origin blind evaluation
+  49_cross_region_evocast.py cross-region validation
+  61_final_backtest.py     antibody-cocktail design backtest
+configs/config.json       default parameters
+tests/test_evocast.py     self-contained unit tests
 data/
-  processed/      monthly panel and zero-shot tables (small, included)
-  processed_ref/  small reference tables (single DMS, neutralization, graph)
-  raw/rbd_single/ small single-mutation DMS source
-  structures/     RBD structure (PDB)
-results/
-  tables/         CSV tables reported in the manuscript
-  figures/        publication figures
-latex/          Bioinformatics LaTeX sources (main + supplementary)
+  processed/alltime_panel.pt      monthly panel (included)
+  processed_ref/reference_seq.txt Wuhan RBD reference sequence
+  processed_ref/single_dms.csv    single-mutant binding/expression DMS
 ```
 
 ## Installation
@@ -36,58 +46,73 @@ Python 3.10 or newer.
 python -m pip install -r requirements.txt
 ```
 
-The core forecast uses PyTorch, NumPy, pandas, scikit-learn, scipy and
-Biopython and runs on CPU or a single GPU. The optional protein language model
-step additionally needs `transformers`; ESM-2 weights can be obtained through
-a mirror by setting `HF_ENDPOINT` when the default endpoint is unreachable.
+The code depends on PyTorch, NumPy, pandas, scikit-learn and requests, and
+runs on CPU or a single GPU.
 
 ## Quick start
 
 ```python
 from evoworld.evocast import accessibility, EvoCastModel
-acc = accessibility(history, prior_strength=5)
+
 model = EvoCastModel(root, n_sites, n_amino, position_start)
-scores = model.score(history)            # (n_sites, n_amino) ranking
+scores = model.score(history)          # (n_sites, n_amino) ranking
+acc = accessibility(history, prior_strength=5.0)
 ```
 
-The score is deterministic: no future frequency, calendar value or
-outcome-fitted parameter is used.
+## Reproducing the results
 
-## Large data files
+The shipped `data/processed/alltime_panel.pt` already holds the monthly panel,
+so the evaluation does not require re-downloading the trees. The only large
+file needed for the mechanism score is `escape.csv`, produced by step 2.
 
-The included `data/processed` panel is sufficient to run EvoCast and reproduce
-the main results. The large raw files are kept out of git and re-downloaded
-from open sources:
+```
+# 1. (one-time) fetch the DMS table and build data/processed_ref/escape.csv
+python experiments/30_prepare_dms.py
 
-- Open Nextstrain trees: run `experiments/29_download_alltime.py`, which fetches
-  the all-time tree from `data.nextstrain.org` into `data/raw/`.
-- Regional and influenza trees, the large single-antibody escape table
-  (`data/processed_ref/escape.csv`, about 32 MB) and the variant DMS library
-  (`data/raw/rbd_variants/`, about 70 MB) are obtained from the same open
-  repositories; the relevant URLs are listed in the numbered scripts.
+# 2. global blind evaluation (AUC, bootstrap CI, paired significance)
+python experiments/48_final_evaluation.py
 
-## Reproducing the manuscript
+# 3. independent cross-region validation (needs the regional trees, step 4)
+python experiments/49_cross_region_evocast.py
 
-Run the numbered scripts in order. Key steps: panel construction (29, 31),
-mechanism and EVEscape-style baseline (36, 40, 43), feature and ablation
-analysis (44, 45), EvoCast and the independent blind evaluation (46, 48),
-cross-region evaluation (49), ESM-2 zero-shot scores (54-56), and the frozen
-design backtest (57-61). The independent test set freezes all inputs at
-end-2022 and evaluates on mutations that fixed in 2023-2026. Random seeds are
-fixed.
+# 4. antibody-cocktail design backtest
+python experiments/61_final_backtest.py
+```
 
-## Optional parameters
+To rebuild the panel from scratch instead of using the shipped one:
+
+```
+python experiments/29_download_alltime.py     # global + regional trees
+python experiments/31_build_alltime_panel.py  # writes alltime_panel.pt
+```
+
+The blind evaluation freezes every input at the cut and scores mutations that
+fixed six months later. All random seeds are fixed.
+
+## Large external files (not stored in git)
+
+| File | Produced by | Upstream source |
+|---|---|---|
+| `data/raw/ncov_open_*.json` | 29 | `https://data.nextstrain.org/` |
+| `data/raw/rbd_variants/escape_data.csv` | 30 | `jbloomlab/SARS2_RBD_Ab_escape_maps` on GitHub |
+| `data/processed_ref/escape.csv` | 30 | derived from `escape_data.csv` (first 120 conditions) |
+
+If a host is unreachable, download the same file from the upstream URL and
+place it at the listed path; the scripts reuse an existing file instead of
+re-downloading.
+
+## Parameters
 
 | Parameter | Default | Meaning |
 |---|---|---|
 | `position_start` | 331 | first RBD position (region 331-531) |
 | `n_amino` | 20 | number of amino acids |
-| `accessibility_window` | 12 | months of historical non-consensus mass |
-| `prior_strength` | 5 | Beta shrinkage strength |
-| `rare_threshold` | 0.15 | candidate is rare below this frequency |
-| `fixation_threshold` | 0.50 | event is fixed above this frequency |
-| `horizon` | 6 | forecast horizon in months |
-| mechanism weights | 1/3 each | binding, expression, escape weights |
+| mechanism weights | 0.4, 0.3, 0.3 | binding, expression, escape weights |
+| `prior_strength` | 5.0 | Beta shrinkage strength |
+| history window | 12 | months of historical non-consensus mass |
+| rare threshold | 0.15 | candidate is rare below this frequency |
+| fixation threshold | 0.50 | event counts as fixed above this frequency |
+| horizon | 6 | forecast horizon in months |
 
 ## Tests
 
