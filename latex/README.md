@@ -43,6 +43,7 @@ into the submission system; they are not printed in the PDF.
 
 ## Placeholders
 
-Author names, affiliations, contact email, funding details and the stable
-repository URL are left as bracketed placeholders and must be completed before
-submission.
+The stable repository URL has been filled in as
+`https://github.com/crazyinter/EvoCast`. Author names, affiliations, contact
+email and funding details remain bracketed placeholders and must be completed
+before submission.
